@@ -7,21 +7,30 @@
     <title>Mason's Apartment Editor</title>
     <meta name="theme-color" content="#f6f6f0" />
     <style>
+      html{background:#f6f6f0}
+      body:has(>#status:not([hidden])){margin:0;overflow:hidden}
       #status[hidden], #status button[hidden]{display:none}
       body>#status{position:fixed;inset:0;max-width:none;transform:none;z-index:9999;pointer-events:auto;display:grid;place-items:center;text-align:left;font:14px system-ui,sans-serif;color:#224e40;background:radial-gradient(ellipse at 50% 44%,#fcfcf7cc,#f1f2ebcc),linear-gradient(#30534315 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,#30534315 1px,transparent 1px) center/24px 24px,#f6f6f0}
-      #status .sheet{width:min(70vw,54vh,350px)}
+      #status .sheet{width:min(75vw,58vh,350px)}
       #status .sheet-title{display:flex;align-items:baseline;justify-content:space-between}
       #status strong{font-size:clamp(16px,min(5.7vw,4.3vh),28px);letter-spacing:-.05em;font-weight:590}
       #status small{font:11px ui-monospace,monospace;letter-spacing:.13em}
       #status svg{display:block;width:100%;height:auto;margin:.65em auto 1em;stroke-linecap:butt}
       #status .measure{height:2px;background:#d9e1da;overflow:hidden}
       #status i{display:block;height:100%;width:40%;background:#2b6553;animation:measure 1.65s ease-in-out infinite}
+      #status .determinate i{width:100%;animation:none;transform-origin:left}
       #loadNote{margin-top:14px;font-size:13px;color:#4d665b}
       #status button{background:#214f40;color:white;border:none;border-radius:9px;font:inherit;min-height:44px;padding:10px 18px;margin-top:14px;cursor:pointer}
+      body.walking>#status:not(.failed){background:#20332ef2;color:#f6f6f0}
+      body.walking #status .sheet{width:min(64vw,240px)}
+      body.walking #status:not(.failed) :is(svg,.sheet-title){display:none}
+      body.walking #status:not(.failed) #loadNote{color:inherit;text-align:center}
+      body.walking #status .measure{background:#ffffff33}
+      body.walking #status i{background:#fafaf4}
       #status.failed .measure,#status.failed svg{display:none}
       @keyframes measure{from{transform:translateX(-105%)}to{transform:translateX(255%)}}
       @media(prefers-reduced-motion:no-preference){
-        #status .draft{animation:draft 1.45s ease-out}
+        #status .draft{animation:draft .95s ease-out}
         @keyframes draft{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
       }
       @media(prefers-reduced-motion:reduce){#status i{animation:none;width:100%}}
@@ -31,19 +40,62 @@
     <div id="status" role="status" aria-live="polite">
       <div class="sheet">
         <div class="sheet-title"><strong>Mason's Apartment Editor</strong></div>
-        <svg viewBox="0 0 340 246" fill="none" stroke="currentColor" aria-hidden="true">
-          <g stroke-width=".6" opacity=".52">
-            <path d="M21 32H319M21 26v12m116-12v12m72-12v12m110-12v12M21 218h298M21 213v10m298-10v10M8 45v160M3 45h10M3 205h10M332 45v160M327 45h10M327 205h10"/>
-            <path d="m18 35 6-6m110 6 6-6m66 6 6-6m104 6 6-6M5 48l6-6m-6 166 6-6m318 6 6-6m-6-154 6-6"/>
+        <!-- Plan view uses the model's x,z coordinates in inches (src/architecture.js). -->
+        <svg viewBox="-33 -44 462 411" fill="none" stroke="currentColor" aria-hidden="true">
+          <g stroke-width=".85" opacity=".52">
+            <path d="M-2.5-21H398.5M-2.5-29v16M161.5-29v16M245.5-29v16M398.5-29v16
+                     M27.5 349H398.5M27.5 341v16M201 341v16M398.5 341v16
+                     M-21-2.5V330.5M-29-2.5h16M-29 120.5h16M-29 330.5h16
+                     M417-2.5V304.5M409-2.5h16M409 141h16M409 304.5h16"/>
+            <path d="M-6.5-17l8-8M157.5-17l8-8M241.5-17l8-8M394.5-17l8-8
+                     M23.5 353l8-8M197 353l8-8M394.5 353l8-8
+                     M-25 1.5l8-8M-25 124.5l8-8M-25 334.5l8-8
+                     M413 1.5l8-8M413 145l8-8M413 308.5l8-8"/>
           </g>
-          <g stroke-width="1" opacity=".6">
-            <path d="M22 66h86v-20M23 70h54M117 46v41h19M143 46v32h22v-32M174 46h34v24h-34zM216 46v21h49V46M316 48h-24v40h24M217 204v-55h48v55M218 160h46M274 128v75M286 150h32m-32 29h32M23 130h25v62H23M49 188h36v15M80 136h26v44H80zM110 125h38v48h-38z"/>
-            <path d="M21 112h22a22 22 0 0 0-22-22M160 105V84a21 21 0 0 1 21 21M209 103h22a22 22 0 0 0-22-22M209 135h22a22 22 0 0 1-22 22M287 151v21a21 21 0 0 1-21-21"/>
+          <g stroke-width="1.35" opacity=".56">
+            <path d="M102 0V25.5H25.5V86H89V128H25.5V118M0 40.5H25.5M0 70.5H25.5
+                     M124 42V82M159 84H121V114H159"/>
+            <rect x="32" y="6.5" width="26" height="16" rx="2"/>
+            <path d="M194 36V97M243 8H227V72H243M396 220H375V269H396M342 271H396"/>
+            <rect x="168" y="40" width="22" height="53" rx="6"/>
+            <ellipse cx="235" cy="40" rx="5" ry="10"/>
+            <ellipse cx="386" cy="251" rx="7" ry="10"/>
+            <path d="M164 8H182a8 8 0 0 1 0 16H164M396 183H378a8 8 0 0 0 0 16H396"/>
+            <path d="M30 193H61V325H30M30 205H61M30 265H61M89 211H130V310H89Z
+                     M96 217H130M96 246H130M96 275H130M96 304H130M96 217V304
+                     M118 172H166V198H118ZM166 172H198M166 189H198M198 232H181V302H198"/>
+            <path d="M396 36H381V108H396M381 72H396M376 36V0M376 36H381
+                     M281 139V119H313V116H362V139M313 119V139"/>
+            <path d="M220 216H300V300H220ZM220 278H300M318 237H338M318 237V300H338"/>
+            <rect x="225" y="282" width="33" height="14" rx="3"/>
+            <rect x="262" y="282" width="33" height="14" rx="3"/>
           </g>
-          <path class="draft" pathLength="1" stroke-width="3.6" d="M21 90V45h298v160H21v-93M137 45v60h23m21 0h28M209 45v36m0 22v32m0 22v48M209 121h110M287 121v30m0 21v33M21 102h0"/>
-          <path stroke-width="5.4" stroke="#f6f6f0" d="M54 45h40m142 0h44M48 205h58m120 0h34"/>
-          <path d="M54 43h40v4H54zm182 0h44v4h-44zM48 203h58v4H48zm178 0h34v4h-34z"/>
-          <g fill="currentColor"><circle cx="115" cy="107" r="3"/><circle class="pulse" cx="115" cy="107" r="7" opacity=".13"/></g>
+          <g stroke-width="1.35" opacity=".75">
+            <path d="M27.5 153h36a36 36 0 0 1-36 36M203 99V75a24 24 0 0 1 24 24
+                     M193 117v27a27 27 0 0 1-27-27M245.5 133h30a30 30 0 0 0-30-30
+                     M391 141v-24a24 24 0 0 0-24 24M204 171v30a30 30 0 0 0 30-30
+                     M340 207h24a24 24 0 0 1-24 24"/>
+            <path d="M274 32V63M277 60V91M252 170H292M289 173H329"/>
+          </g>
+          <path class="draft" pathLength="1" stroke-width="5"
+                d="M27.5 153V120.5H-2.5V-2.5H24M66-2.5H101M138-2.5H190M228-2.5H256
+                   M329-2.5H398.5V177M398.5 219V304.5H304M255 304.5H201M204 330.5H181M54 330.5H27.5V189
+                   M161.5 0V119M245.5 0V103M245.5 133V139"/>
+          <path class="draft" pathLength="1" stroke-width="6" d="M201 307V328"/>
+          <path class="draft" pathLength="1" stroke-width="3" d="M199.5 307V173"/>
+          <path class="draft" pathLength="1" stroke-width="4"
+                d="M124 42H159M124 82H159M124 117H166M164 34H194M164 99H203M227 99H243
+                   M193 117H197M195 117V101M248 26H275V32M275 91V97H248
+                   M244 141H367M391 141H396M246 143V169M362 143V169
+                   M198 171H204M234 171H252M329 171H396M340 173V207M340 231V302"/>
+          <path stroke-width="1.25"
+                d="M24-5H66V0H24ZM101-5H138V0H101ZM190-5H228V0H190ZM256-5H329V0H256ZM292.5-5V0
+                   M396 177H401V219H396ZM255 302H304V307H255Z
+                   M54 328H181V333H54ZM96 328V333M139 328V333"/>
+          <g fill="currentColor" stroke="none">
+            <circle cx="94" cy="161" r="4"/>
+            <circle class="pulse" cx="94" cy="161" r="10" opacity=".13"/>
+          </g>
         </svg>
         <div class="measure"><i></i></div>
         <div id="loadNote">Opening the apartment…</div>
@@ -52,20 +104,57 @@
     </div>
     <script>
       (() => {
-        const panel=document.getElementById('status')
-        function fail(){
-          if(panel.hidden)return
-          panel.classList.add('failed')
-          panel.querySelector('#loadNote').textContent='The apartment couldn’t open. Check your connection and WebGL support.'
-          panel.querySelector('button').hidden=false
-        }
-        addEventListener('error',e=>{if(e.target?.type==='module'||e.target?.rel==='stylesheet')fail()},true)
-        const timer=setTimeout(fail,35000)
-        window.apartmentReady=()=>{
+        const panel = document.getElementById('status')
+        const note = panel.querySelector('#loadNote')
+        const bar = panel.querySelector('.measure')
+        const retry = panel.querySelector('button')
+        const style = document.querySelector('[data-editor-style]')
+        let timer, lastProgress
+        function fail() {
+          if (panel.hidden) return
           clearTimeout(timer)
-          panel.hidden=true
-          delete window.apartmentReady
+          if (document.pointerLockElement) document.exitPointerLock()
+          panel.classList.add('failed')
+          note.textContent = 'The apartment couldn’t open. Check your connection and WebGL support.'
+          retry.hidden = false
         }
+        addEventListener('keydown', e => {
+          if (panel.hidden || !retry.hidden || e.key !== 'Tab') return
+          e.preventDefault()
+        }, true)
+        window.apartmentFailed = fail
+        window.apartmentProgress = (message, done, total) => {
+          if (panel.classList.contains('failed')) return
+          const progress = message + done
+          if (progress === lastProgress && !panel.hidden) return
+          lastProgress = progress
+          panel.hidden = false
+          if (note.textContent !== message) note.textContent = message
+          bar.classList.toggle('determinate', !!total)
+          bar.firstElementChild.style.transform = total ? 'scaleX(' + done / total + ')' : ''
+          clearTimeout(timer)
+          timer = setTimeout(fail, 45000)
+        }
+        window.apartmentReady = () => {
+          clearTimeout(timer)
+          panel.hidden = true
+          panel.classList.remove('failed')
+          retry.hidden = true
+        }
+        addEventListener('error', e => {
+          if (e.target?.type === 'module' || e.target === style) fail()
+        }, true)
+        if (style) {
+          window.apartmentStyles = new Promise(resolve => {
+            function apply() {
+              style.media = 'all'
+              resolve()
+            }
+            style.addEventListener('load', apply, {once:true})
+            if (style.sheet) apply()
+          })
+        }
+        window.apartmentProgress('Opening the apartment…')
       })()
     </script>
     <main id="stage">

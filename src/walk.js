@@ -1,6 +1,7 @@
 import { diagnosticMenu } from './fieldKit.js'
 import { sound } from './sound.js'
 import { $, canvas, orient, pick, resize, state, stopWalking } from './view.js'
+import { directPointer, useTouchControls } from './walkInput.js'
 
 export const movementKeys = new Set([
   'w',
@@ -34,15 +35,34 @@ export function createWalk(operate, inspect, suspend) {
     stick = $('#stick'),
     use = $('#use'),
     hint = $('#walkHint')
+  const loading = $('#status')
   const locked = () => document.pointerLockElement === canvas
   let active = false,
     look,
     thumb,
     aimTimer,
     hintTimer,
+    resumeTimer,
+    lastPress,
     lastAim = 0,
     touch = false,
     quietEntry = false
+  const prefersTouch = (e, resumeTouch) => useTouchControls(e, lastPress, resumeTouch)
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      lastPress = e.pointerType
+      if (!active || touch || !directPointer(lastPress)) return
+      // A hybrid can switch to touch mid-walk. Drop the locked HUD before
+      // releasing capture so pointerlockchange doesn't pause the walk.
+      touch = true
+      document.body.classList.remove('clean')
+      hud.classList.add('touch')
+      guide()
+      if (locked()) document.exitPointerLock()
+    },
+    true,
+  )
   function center() {
     const r = canvas.getBoundingClientRect()
     return pick({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })
@@ -76,14 +96,12 @@ export function createWalk(operate, inspect, suspend) {
       inspect(root)
     } else if (joint && !inspectOnly) operate(root, joint)
   }
-  function guide() {
-    clearTimeout(hintTimer)
-    hud.classList.toggle('locked', locked())
-    $('#walkSound').tabIndex = locked() ? -1 : 0
-    if (state.journey?.trail && !state.reflected && !state.beyond && !quietEntry) {
-      const resume = document.createElement('button')
+  function offerResume() {
+    let resume = hud.querySelector('#resumeJourney')
+    if (!resume) {
+      resume = document.createElement('button')
       resume.id = 'resumeJourney'
-      resume.textContent = touch ? 'Resume journey' : 'R · Resume journey'
+      resume.innerHTML = '<kbd>R</kbd> Resume journey'
       resume.onclick = async () => {
         if (resume.disabled) return
         resume.disabled = true
@@ -98,27 +116,36 @@ export function createWalk(operate, inspect, suspend) {
           resume.disabled = false
         }
       }
-      hud.querySelector('#resumeJourney')?.remove()
       hud.append(resume)
-      setTimeout(() => {
-        if (!resume.disabled) resume.remove()
-      }, 10000)
     }
+    clearTimeout(resumeTimer)
+    resumeTimer = setTimeout(() => {
+      if (!resume.disabled) resume.remove()
+    }, 10000)
+  }
+  function guide() {
+    if (!active) return
+    clearTimeout(hintTimer)
+    const mouseLocked = !touch && locked()
+    hud.classList.toggle('locked', mouseLocked)
+    $('#walkSound').tabIndex = mouseLocked ? -1 : 0
     if (quietEntry || state.beyond || state.reflected) {
       hint.hidden = true
       return
     }
+    if (state.journey?.trail) offerResume()
     hint.innerHTML = touch
       ? 'Stick to move · Swipe to look · Tap to use'
       : '<span><kbd>WASD</kbd> Move</span><span><kbd>' +
         (locked() ? 'Mouse' : 'Drag') +
         '</kbd> Look</span><span><kbd>E</kbd> Use</span><span><kbd>Shift</kbd> Run</span>'
     hint.hidden = false
+    for (const animation of hint.getAnimations()) animation.currentTime = 0
     hintTimer = setTimeout(() => (hint.hidden = true), 5600)
   }
   function enter(e, quiet = false) {
     quietEntry = quiet
-    touch = e.pointerType === 'touch' || (!e.pointerType && matchMedia('(pointer: coarse)').matches)
+    touch = prefersTouch(e, quiet && touch)
     hud.classList.remove('locked')
     active = true
     document.body.classList.add('walking')
@@ -127,7 +154,7 @@ export function createWalk(operate, inspect, suspend) {
     stopWalking()
     canvas.focus({ preventScroll: true })
     resize()
-    if (!quiet) guide()
+    guide()
     if (!touch && canvas.requestPointerLock) {
       // Embedded viewers may disallow capture. The drag controls remain live.
       try {
@@ -155,6 +182,7 @@ export function createWalk(operate, inspect, suspend) {
     stopWalking()
     clearTimeout(aimTimer)
     clearTimeout(hintTimer)
+    clearTimeout(resumeTimer)
     aimTimer = null
     if (locked()) document.exitPointerLock()
     hint.hidden = true
@@ -197,9 +225,9 @@ export function createWalk(operate, inspect, suspend) {
         pause.remove()
         document.body.classList.remove('holding')
       }
-      $('#continue').onclick = () => {
+      $('#continue').onclick = (e) => {
         finish()
-        enter({ pointerType: touch ? 'touch' : 'mouse' }, true)
+        enter(e, true)
       }
       $('#suspend').onclick = () => {
         finish()
@@ -251,7 +279,7 @@ export function createWalk(operate, inspect, suspend) {
     } else if (hud.classList.contains('locked')) exit()
   })
   document.addEventListener('mousemove', (e) => {
-    if (active && locked()) orient(e.movementX * 0.55, e.movementY * 0.55)
+    if (active && loading.hidden && locked()) orient(e.movementX * 0.55, e.movementY * 0.55)
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) exit()
@@ -269,7 +297,7 @@ export function createWalk(operate, inspect, suspend) {
     if (e.button === 2 && crouchClick(e)) interact(locked() ? center() : pick(e), e.shiftKey)
   })
   canvas.addEventListener('click', (e) => {
-    if (active && locked()) interact(center(), e.shiftKey)
+    if (active && loading.hidden && locked()) interact(center(), e.shiftKey)
   })
   canvas.addEventListener('pointerdown', (e) => {
     if (!active || locked() || look || e.button !== 0) return
@@ -371,6 +399,8 @@ export function createWalk(operate, inspect, suspend) {
     },
     exit,
     enter,
+    guide,
+    prefersTouch,
     updateAim,
     keydown,
   }

@@ -17,6 +17,8 @@ import {
   scene,
   renderer,
   loop,
+  prepareApartment,
+  prepareWalk,
   pick,
   view,
   visibility,
@@ -210,7 +212,7 @@ function refresh() {
   each('[data-tool]', (b) => b.classList.toggle('active', b.dataset.tool === state.tool))
   each('[data-layer]', (b) => b.setAttribute('aria-checked', state.layers[b.dataset.layer]))
 }
-function start() {
+async function start() {
   if (compact.matches) document.body.classList.add('closed')
   icons()
   each('button[title]', (b) => {
@@ -223,13 +225,15 @@ function start() {
     document.body.classList.toggle('closed', compact.matches),
   )
   window.addEventListener('resize', resize)
+  window.apartmentProgress?.('Preparing lighting…')
+  await new Promise(requestAnimationFrame)
+  await prepareApartment()
+  window.apartmentProgress?.('Drawing the apartment…')
   loop(() => {
     if (walk.active) walk.updateAim()
     else updateHUD()
     if (!walk.active) updateClock()
   })
-  // Reveal only after the renderer has submitted a complete first frame.
-  requestAnimationFrame(() => requestAnimationFrame(() => window.apartmentReady?.()))
   if (import.meta.env.DEV)
     window.audit = () => [
       items.length,
@@ -434,6 +438,10 @@ each(
       inspect(null)
       setTool('select')
       walk.enter(e)
+      prepareWalk(() => {
+        window.apartmentReady?.()
+        walk.guide()
+      })
     }),
 )
 each(
@@ -1102,6 +1110,7 @@ window.onblur = () => {
 const walkKey = (e) => e.code === 'ControlLeft' ? 'controlleft' : e.key.toLowerCase()
 window.onkeyup = (e) => state.keys.delete(walkKey(e))
 window.onkeydown = (e) => {
+  if (!$('#status').hidden && e.key !== 'Escape') return
   if (document.querySelector('dialog.ticket[open]')) return
   if (state.journey?.paused) {
     if (e.key.toLowerCase() === 'n' && !e.repeat) sound.toggle()
@@ -1562,8 +1571,8 @@ $('#file').onchange = async (e) => {
     say('File could not be read. Use a standalone GLB, STL or an exported layout.')
   }
 }
-$('#help').onclick = () => {
-  const touch = matchMedia('(pointer: coarse)').matches
+$('#help').onclick = (event) => {
+  const touch = walk.prefersTouch(event)
   const hints = touch
     ? [['View', 'Drag to orbit. Pinch to zoom.'], ['Walk', 'Use the stick to move. Swipe to look.'], ['Use', 'Tap an object or the hand icon.']]
     : [['View', 'Drag to orbit. Scroll to zoom.'], ['Walk', 'WASD to move. Mouse to look. Esc for menus.'], ['Use', 'Click an object or aim and press E.']]
@@ -1577,6 +1586,7 @@ $('#help').onclick = () => {
   )
 }
 async function init() {
+  await window.apartmentStyles
   try {
     const previous = localStorage.getItem(key)
     if (previous) await loadData(JSON.parse(previous))
@@ -1584,10 +1594,13 @@ async function init() {
     console.warn(e)
     say('Saved layout could not be opened')
   }
-  start()
+  await start()
   $('#undo').disabled = $('#redo').disabled = true
 }
-init()
+init().catch((error) => {
+  console.error(error)
+  window.apartmentFailed?.()
+})
 
 import { batch, group } from './kit.js'
 // Coarse clearance preview, no production mating profiles or tolerances.

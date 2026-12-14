@@ -36,12 +36,14 @@ export const rooms = {
 }
 export const scene = new T.Scene()
 const stage = $('#stage')
+export const canvas = document.createElement('canvas')
+canvas.addEventListener('webglcontextcreationerror', () => window.apartmentFailed?.())
 export const renderer = new T.WebGLRenderer({
+  canvas,
   antialias: true,
   preserveDrawingBuffer: true,
   powerPreference: 'high-performance',
 })
-export const canvas = renderer.domElement
 stage.append(canvas)
 canvas.tabIndex = -1
 canvas.setAttribute('aria-label', 'Apartment viewer')
@@ -164,10 +166,11 @@ const illuminate = lighting(scene, sun, sky, bounce, ground, redrawCamera, probe
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const skyView = skyDome(scene)
 // Construct the second shadow scene only when an exterior can be seen.
-let grounds, gardenLight, siteBuilder
+let grounds, gardenLight, siteBuilder, siteFailure, streetJob, firstWalk
+let reveal = () => window.apartmentReady?.()
 const outdoorMats = new Set()
 function buildSite(incremental=false) {
-  if (grounds) return
+  if (grounds || siteFailure) return
   siteBuilder ??= buildExterior(redrawCamera)
   const deadline = performance.now()+2
   let part
@@ -175,7 +178,7 @@ function buildSite(incremental=false) {
     part = siteBuilder.next()
     if (part.done) break
     if (incremental && performance.now()>=deadline) {
-      requestAnimationFrame(()=>buildSite(true))
+      requestAnimationFrame(buildSlice)
       return
     }
   } while (true)
@@ -186,40 +189,136 @@ function buildSite(incremental=false) {
   gardenLight = siteLight(renderer, scene, grounds)
   if (incremental) {
     // On constrained drivers, keep the ordinary first-draw path available.
-    warmStreet().catch(() => {})
+    streetJob = warmStreet().catch(() => {})
   }
   grounds.traverse(o => {
     if (o.isMesh && (o.material.isMeshLambertMaterial || o.material.isMeshStandardMaterial) &&
         !o.material.emissive.getHex()) outdoorMats.add(o.material)
   })
 }
-// Prepare the exterior after first paint, or earlier on visible intent.
-async function warmStreet() {
-  // Walk reveals the garden through glass. Stage each distinct material in
-  // the same linear colour space used for that reflection. Never bind the
-  // walk buffer across an await, or render a speculative frame.
-  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
-  const materials = new Map()
-  grounds.traverse(m => {
-    if (m.isMesh && !materials.has(m.material)) materials.set(m.material, m)
+const nextFrame = () => new Promise(requestAnimationFrame)
+// Queue shaders together so the driver can link independent variants in parallel.
+// Never leave a render target bound across a yield to the live editor.
+// Three r180 compiles with the active global plane count. Match the
+// single local plane on cutaway walls in a tiny, offscreen empty pass.
+// Otherwise those expensive variants link serially on the first draw.
+function compileInterior() {
+  const full = new T.Group()
+  const cut = new T.Group()
+  scene.traverse(o => {
+    if (!o.isMesh) return
+    // Shallow views keep the actual mesh parents and transforms intact.
+    const proxy = o.children.length ? Object.assign(Object.create(o), { children: [] }) : o
+    const group = o.material?.clippingPlanes?.length === 1 ? cut : full
+    group.children.push(proxy)
   })
-  for (const [material, mesh] of materials) {
-    await new Promise(requestAnimationFrame)
-    if (grounds.visible || state.beyond || renderer.getContext().isContextLost()) break
-    if (material.map?.image && material.map.version > 0) renderer.initTexture(material.map)
-    let job
-    const previous = renderer.getRenderTarget()
-    try {
-      renderer.setRenderTarget(useAO ? ao.beautyRenderTarget : null)
-      job = renderer.compileAsync(mesh, eyes, scene)
-    } finally {
-      renderer.setRenderTarget(previous)
-    }
-    await job
+  renderer.compile(full, camera, scene)
+  const saved = renderer.getRenderTarget()
+  const planes = renderer.clippingPlanes
+  const shadow = renderer.shadowMap.needsUpdate
+  const empty = new T.Scene()
+  const scratch = new T.WebGLRenderTarget(1, 1)
+  try {
+    renderer.clippingPlanes = [new T.Plane()]
+    renderer.setRenderTarget(scratch)
+    renderer.render(empty, camera)
+    renderer.setRenderTarget(saved)
+    renderer.compile(cut, camera, scene)
+  } finally {
+    renderer.clippingPlanes = planes
+    renderer.setRenderTarget(scratch)
+    renderer.render(empty, camera)
+    renderer.setRenderTarget(saved)
+    renderer.shadowMap.needsUpdate = shadow
+    scratch.dispose()
   }
 }
-function warmSite(){
-  if(!grounds && !siteBuilder)buildSite(true)
+async function preparePrograms(objects, viewCamera, progress) {
+  const existing = new Set(renderer.info.programs)
+  const previous = renderer.getRenderTarget()
+  try {
+    renderer.setRenderTarget(useAO ? ao.beautyRenderTarget : null)
+    if (objects === scene) compileInterior()
+    else renderer.compile(objects, viewCamera, scene)
+  } finally {
+    renderer.setRenderTarget(previous)
+  }
+  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
+  const pending = new Set(renderer.info.programs.filter(p => !existing.has(p)))
+  const total = pending.size
+  const deadline = performance.now() + 12000
+  while (pending.size && performance.now() < deadline) {
+    await nextFrame()
+    if (renderer.getContext().isContextLost()) return
+    const slice = performance.now() + 6
+    for (const program of pending) {
+      if (!program.isReady()) continue
+      // Some drivers defer final linking until the uniform table is read.
+      program.getUniforms()
+      pending.delete(program)
+      if (performance.now() >= slice) break
+    }
+    progress?.(total - pending.size, total)
+  }
+}
+
+export async function prepareApartment() {
+  sections.update(state, ctrl.getAzimuthalAngle())
+  await preparePrograms(scene, camera, (done, total) => {
+    window.apartmentProgress?.('Preparing lighting…', done, total)
+  })
+}
+
+async function warmStreet() {
+  await nextFrame()
+  if (grounds.visible || state.beyond) return
+  await preparePrograms(grounds, eyes, (done, total) => {
+    if (firstWalk?.waiting) window.apartmentProgress?.('Lighting the rooms…', done, total)
+  })
+  const maps = new Set()
+  grounds.traverse(m => {
+    if (m.material?.map?.image && m.material.map.version > 0) maps.add(m.material.map)
+  })
+  for (const map of maps) {
+    if (grounds.visible || state.beyond || renderer.getContext().isContextLost()) break
+    renderer.initTexture(map)
+    await nextFrame()
+  }
+}
+
+// Enter Walk synchronously for user activation, but let the progress screen
+// paint and the garden finish in slices before drawing through the windows.
+export function prepareWalk(onReady) {
+  if (firstWalk) return
+  window.apartmentProgress?.('Preparing Walk…')
+  firstWalk = { waiting: true }
+  reveal = onReady
+  async function prepare() {
+    await nextFrame()
+    warmSite()
+    while (!grounds && !siteFailure) await nextFrame()
+    if (siteFailure) throw siteFailure
+    window.apartmentProgress?.('Lighting the rooms…')
+    await streetJob
+    window.apartmentProgress?.('Entering Walk…')
+  }
+  prepare().then(() => {
+    firstWalk.waiting = false
+    redrawCamera()
+  }).catch(error => {
+    console.error(error)
+    window.apartmentFailed?.()
+  })
+}
+function buildSlice() {
+  try {
+    buildSite(true)
+  } catch (error) {
+    siteFailure = error
+  }
+}
+function warmSite() {
+  if (!grounds && !siteBuilder && !siteFailure) buildSlice()
 }
 for(const el of document.querySelectorAll('#light,[data-mode=walk]')) {
   el.addEventListener('pointerenter', warmSite, { once:true })
@@ -440,10 +539,12 @@ export function resize() {
   height = Math.max(1, stage.clientHeight)
   nativeRatio = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(2550000 / (width * height)))
   const ratio = nativeRatio * walkScale
-  renderer.setPixelRatio(ratio)
-  renderer.setSize(width, height, false)
-  composer.setPixelRatio(ratio)
-  composer.setSize(width, height)
+  if (initial || canvas.width !== Math.floor(width * ratio) ||
+      canvas.height !== Math.floor(height * ratio) || renderer.getPixelRatio() !== ratio) {
+    renderer.setDrawingBufferSize(width, height, ratio)
+    composer.setPixelRatio(ratio)
+    composer.setSize(width, height)
+  }
   Object.assign(ortho, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 })
   eyes.aspect = width / height
   if (shot) frameDevice()
@@ -646,15 +747,40 @@ function resolve(subject, walkMode) {
   if (ao.configuration.intensity !== intensity) ao.configuration.intensity = intensity
   composer.render()
 }
+// Wait for a submitted frame without blocking the main thread with gl.finish().
+function frameSubmitted() {
+  if (!reveal) return
+  const ready = reveal
+  reveal = null
+  const gl = renderer.getContext()
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  const deadline = performance.now() + 3000
+  function check() {
+    if (gl.isContextLost()) return window.apartmentFailed?.()
+    if (fence && performance.now() < deadline &&
+        gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      requestAnimationFrame(check)
+      return
+    }
+    if (fence) gl.deleteSync(fence)
+    ready()
+  }
+  requestAnimationFrame(check)
+}
+
 export function loop(ui) {
   requestAnimationFrame(()=>setTimeout(()=>{
     if(!navigator.connection?.saveData && !document.hidden && !state.beyond)warmSite()
-  },1600))
+  },80))
   const logFrame = captureTools(renderer, state, eyes, sound)
   function frame(now) {
     logFrame(now)
     pace(now - last)
     requestAnimationFrame(frame)
+    if (firstWalk?.waiting) {
+      last = now
+      return
+    }
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     if (frameMove) advanceFrame(dt)
@@ -682,6 +808,7 @@ export function loop(ui) {
         renderer.render(state.beyond.scene, eyes)
         finish.directLens(renderer, state.beyond.scene.userData.lens)
       }
+      frameSubmitted()
       return
     }
     if (!renderRequested) return
@@ -739,8 +866,10 @@ export function loop(ui) {
     if (useAO) {
       probe.prepare(walkMode && state.layers.shell && !state.solo, dusk)
       resolve(scene, walkMode)
-      probe.update(walkMode && state.layers.shell && !state.solo, revision, dusk, state.playing)
+      if (reveal) redrawCamera()
+      else probe.update(walkMode && state.layers.shell && !state.solo, revision, dusk, state.playing)
     } else renderer.render(scene, camera)
+    frameSubmitted()
     $('#needle').style.transform = 'rotate(' + (az - T.MathUtils.degToRad(FRONT - 180)) + 'rad)'
     let inches = [1, 3, 6, 12, 24, 36, 60, 120, 240, 480].find((d) => d * ortho.zoom >= 57) || 480
     $('#scale div').style.width = inches * ortho.zoom + 'px'

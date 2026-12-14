@@ -1,3 +1,5 @@
+// Runtime bounds prevent drivers from expanding the room visibility tests once per fixture.
+uniform ivec4 fixtureCount;
 uniform float evening,indirectReady,cacheOn;
 uniform vec4 taskLight;
 uniform vec3 taskDirection;
@@ -74,7 +76,7 @@ void roomLighting(inout vec3 radiance,vec3 albedo,float metal,float rough,vec3 p
   vec3 gloss=mix(vec3(.055+.32*fres),albedo,metal)*(1.-.91*rough);
   vec3 R=reflect(-V,n);
   float sky=0.,shine=0.,spread=0.;
-  for(int i=0;i<WINDOWS_N;i++){
+  for(int i=0;i<fixtureCount.x;i++){
     vec4 window=skyLights[i];
     vec3 ray=window.xyz-p;
     float d2=dot(ray,ray);
@@ -93,7 +95,7 @@ void roomLighting(inout vec3 radiance,vec3 albedo,float metal,float rough,vec3 p
   vec3 spec=gloss*daylight*shine*4.6*aperture;
   float down=0.;
   vec4 bank=readField(volumeUv(p+n*4.),.5);
-  for(int i=0;i<CEILING_N;i++){
+  for(int i=0;i<fixtureCount.y;i++){
     vec4 lamp=downLights[i];
     vec3 ray=lamp.xyz-p;
     float h=max(ray.y,0.),d2=dot(ray.xz,ray.xz);
@@ -112,7 +114,7 @@ void roomLighting(inout vec3 radiance,vec3 albedo,float metal,float rough,vec3 p
     spec+=gloss*vec3(1.,.75,.46)*activePower*glint(ray,R,rough,3.)*.92;
   }
   wash+=down*vec3(1.04,.84,.63);
-  for(int i=0;i<BARS_N;i++){
+  for(int i=0;i<fixtureCount.w;i++){
     vec4 bar=vanityLights[i];
     vec3 ray=bar.xyz-p;
     ray.z-=clamp(ray.z,-14.,14.);
@@ -120,7 +122,7 @@ void roomLighting(inout vec3 radiance,vec3 albedo,float metal,float rough,vec3 p
     float k=max(0.,1.-d2/10900.);
     wash+=vec3(1.74,1.52,1.29)*bar.w*sameRoom(bar.xyz,p)*k*k*(.2+.8*max(0.,dot(n,ray)*inversesqrt(1.+d2)));
   }
-  for(int i=0;i<LAMPS_N;i++){
+  for(int i=0;i<fixtureCount.z;i++){
     vec4 light=nearLights[i];
     vec3 ray=light.xyz-p;
     float d2=dot(ray,ray);

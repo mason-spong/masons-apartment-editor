@@ -83,6 +83,7 @@ export function lighting(scene, sun, sky, bounce, ground, redraw, probe, rendere
   const groups = banks.map(({ room }) => recessed.filter((l) => l.room === room))
   const cache = transport(redraw, windows, lamps, groups)
   const uniforms = {
+    fixtureCount: { value: new Int32Array([windows.length, spots.length, lamps.length, strips.length]) },
     globeCenters: { value: lamps[1].item.globes.map((c) => c.clone()) },
     plaster: { value: lime },
     ...local.uniforms,
@@ -144,7 +145,7 @@ export function lighting(scene, sun, sky, bounce, ground, redraw, probe, rendere
         // The glass catches the ceiling lights even when the cooker is off.
         vec3 bounce = reflect(-toEye,faceN);
         vec3 ceilingHit = worldP + bounce * (downLights[0].y-worldP.y)/max(.03,bounce.y);
-        for (int i=0; i<${spots.length}; i++) {
+        for (int i=0; i<fixtureCount.y; i++) {
           vec4 can = downLights[i];
           if (bankIndex[i]!=${banks.findIndex(b => b.room === "Kitchen")} || can.w<=0. || bounce.y<.03) continue;
           float d = length(ceilingHit.xz-can.xz);

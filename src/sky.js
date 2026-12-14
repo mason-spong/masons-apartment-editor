@@ -112,6 +112,7 @@ export function skyDome(scene) {
   mesh.renderOrder = 100
   scene.add(mesh)
   const mist = new T.Fog(0xd5e2e7, 900, 4000)
+  scene.fog = mist
   const blue = new T.Color(0x293655),
     day = new T.Color(0xe6f1f5),
     warm = new T.Color(0xfbb884)
@@ -130,7 +131,6 @@ export function skyDome(scene) {
     // past the far clip plane in the apartment overview.
     mist.near = site ? 5700 : walk ? 1230 : 12000
     mist.far = site ? 9450 : walk ? 4440 : 15000
-    scene.fog = mist
     if (site) scene.background.copy(mist.color)
   }
 }

@@ -1,3 +1,4 @@
+import { version } from './package.json'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
@@ -20,7 +21,10 @@ function deliveryHints() {
         (f) => f.includes('/manrope-latin-wght-normal-') && f.endsWith('.woff2'),
       )
       if (latin) link({ rel: 'preload', as: 'font', type: 'font/woff2', href: base + latin })
-      return tags
+      // Let the inline floor plan paint even while the CDN is connecting.
+      // The entry waits for the editor styles before measuring its canvas.
+      html = html.replace('<link rel="stylesheet"', '<link rel="stylesheet" media="print" data-editor-style')
+      return { html, tags }
     },
   }
 }
@@ -30,7 +34,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: offline ? [viteSingleFile()] : [deliveryHints()],
-    define: { __BUILD_TAG__: JSON.stringify('aster-row-1.0.7-' + mode) },
+    define: { __BUILD_TAG__: JSON.stringify('aster-row-' + version + '-' + mode) },
     build: {
       target: 'es2022',
       outDir: offline ? 'dist/offline' : 'dist/site',

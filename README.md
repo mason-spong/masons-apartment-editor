@@ -9,7 +9,7 @@ Move a chair, measure the gap behind it, then walk through the room to see how i
 ## Explore
 
 - **Try a layout.** In **Plan**, choose **Move** and drag a piece of furniture. Use **Measure** to check the space between two points. The setting is fictional and dimensions are approximate.
-- **Step inside.** Choose **Walk**. Use WASD and the mouse or the on-screen touch controls. Approach a drawer, point at it and press **E**. Press **Esc** to return to the tools.
+- **Step inside.** Choose **Walk**. On a phone, drag the lower-left stick to move, swipe elsewhere to look and tap a nearby object to use it. Choose **Menu** to return. On desktop, use WASD and the mouse, **E** to interact and **Esc** to return.
 - **Keep a copy.** Edits stay in this browser. In **Layouts**, export JSON to keep editing elsewhere, GLB for the visible 3D model or PNG for a picture.
 - **Go offline.** Open the single HTML file from [Releases](https://github.com/mason-spong/masons-apartment-editor/releases) in a recent browser with WebGL 2. No server or account is required.
 

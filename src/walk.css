@@ -1,6 +1,6 @@
 :is(#sound, #walkSound)[aria-pressed='true'] .lucide-volume-x,
 :is(#sound, #walkSound)[aria-pressed='false'] .lucide-volume-2,
-body.walking > :not(#stage, #walkHUD, script),
+body.walking > :not(#stage, #walkHUD, #status, script),
 body.walking #stage > :not(canvas) {
   display: none;
 }
@@ -59,8 +59,7 @@ body.walking #stage,
 }
 #walkHUD.locked #walkMenu svg,
 #walkHUD:not(.locked) #walkMenu kbd,
-#walkHUD.touch #walkSound kbd,
-#walkHUD.touch #prompt kbd,
+#walkHUD.touch kbd,
 #walkHUD:not(.touch) :is(#stick, #use) {
   display: none;
 }

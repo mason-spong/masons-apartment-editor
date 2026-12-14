@@ -1,7 +1,7 @@
 import { sound } from './sound.js'
 import * as T from 'three'
 import { district, prepare, stagePrograms } from './districts.js'
-import { state, draw, stopWalking, scene, renderer, eyes } from './view.js'
+import { state, draw, redrawCamera, stopWalking, scene, renderer, eyes } from './view.js'
 import { apartments } from './worlds.js'
 import { windowPass, intersects, transfer, distance, lateral } from './threshold.js'
 import { pose } from './kit.js'
@@ -209,7 +209,7 @@ export function crossing() {
         cam.position.y = T.MathUtils.lerp(cam.position.y, y, 1 - Math.exp(-13 * dt))
         if (Math.abs(y - cam.position.y) < 0.01) cam.position.y = y
       }
-      if (cam.position.y !== old) draw()
+      if (cam.position.y !== old) redrawCamera()
     }
   }
   let wasUp = false
