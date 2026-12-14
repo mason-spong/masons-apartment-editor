@@ -1,4 +1,5 @@
 import { preset } from './circuits.js'
+import license from '../LICENSE?raw'
 import notices from '../NOTICES.txt?raw'
 import '@fontsource/caveat/latin-600.css'
 import './style.css'
@@ -1582,7 +1583,9 @@ $('#help').onclick = (event) => {
     '<dl class="quickGuide">' + hints.map(([label, text]) =>
       '<dt>' + label + '</dt><dd>' + text + '</dd>').join('') +
       '</dl><details class="credits"><summary>Credits &amp; licenses</summary><pre>' +
-      esc(notices) + '</pre></details>',
+      esc('Original code only · Mason’s Apartment Editor\n\n' + license +
+        '\nStandalone media are excluded. Third-party software, fonts and assets retain their own terms.\n' +
+        notices) + '</pre></details>',
   )
 }
 async function init() {

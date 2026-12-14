@@ -38,4 +38,8 @@ Run `npm run dev` for a local preview. The build produces two versions.
 - Open `dist/offline/index.html` directly for the standalone editor.
 - Serve the contents of `dist/site/` together over HTTP for the website. Preserve the relative asset paths and use a trailing slash for the directory URL.
 
-See [third-party notices](NOTICES.txt) for software, fonts and media credits. No separate license is granted for the project's original code or media.
+## License
+
+The original code is available under the [MIT License](LICENSE), including the code that generates the apartment, furniture and game environments. You can use, modify, distribute and sell it, including in commercial projects. Keep the copyright and permission notice with copies or substantial portions of the code.
+
+This license excludes standalone media such as images, textures and audio recordings. Third-party software, fonts and assets retain their own terms. See [NOTICES.txt](NOTICES.txt) for details.
