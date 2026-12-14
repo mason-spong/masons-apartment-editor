@@ -1,0 +1,222 @@
+body.reversed :is(.tv-subtitles, .tv-read, .tv-guide) {
+  scale: -1 1;
+}
+.tv-remote {
+  --bottom: max(env(safe-area-inset-bottom), 14px);
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  color: #fff;
+  background: linear-gradient(#0004, transparent 16%, transparent 82%, #0006);
+  touch-action: manipulation;
+}
+.tv-remote svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tv-controls,
+.tv-remote button[data-tv='leave'],
+.tv-guide {
+  position: absolute;
+  background: #141b1de8;
+  color: white;
+  border: 1px solid #ffffff26;
+  box-shadow: 0 4px 19px #0003;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.tv-controls {
+  border-radius: 24px;
+  bottom: var(--bottom);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  width: min(460px, 96vw);
+}
+.tv-remote button {
+  border-radius: 17px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+}
+.tv-remote button:hover:not(:disabled),
+.tv-remote button:focus-visible {
+  background: #ffffff1c;
+  color: white;
+  outline-color: #d2f9e9;
+}
+.tv-remote button[data-tv='power'] {
+  color: #ffa19a;
+  background: #fc66661c;
+}
+.tv-remote button[data-tv='leave'] {
+  right: max(15px, env(safe-area-inset-right));
+  top: max(13px, env(safe-area-inset-top));
+  padding: 10px 16px;
+  border-radius: 24px;
+}
+.tv-remote button[data-tv='leave']:hover {
+  background: #203630;
+}
+.tv-remote button[data-tv='guide'] {
+  flex: 1;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  background: #ffffff0d;
+}
+.tv-remote b {
+  font: 600 17px/1.25 monospace;
+  color: #a1efd0;
+}
+.tv-remote small {
+  display: block;
+  font-size: 11px;
+  font-weight: 570;
+  color: #bfcbc7;
+}
+.tv-read,
+.tv-guide button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 11px;
+  font-size: 14px;
+  min-width: 0;
+}
+.tv-read span,
+.tv-read small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-guide:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.tv-guide {
+  bottom: calc(var(--bottom) + 80px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 8px;
+  max-height: calc(100dvh - var(--bottom) - 146px);
+  width: min(460px, 96vw);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+}
+.tv-guide button[aria-pressed='true'] {
+  background: #225c4c;
+}
+@media (max-width: 430px) {
+  .tv-read,
+  .tv-guide button {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .tv-remote [data-tv='guide'] svg {
+    width: 14px;
+    flex-shrink: 0;
+  }
+  .tv-guide {
+    grid-template-columns: 1fr !important;
+  }
+  .tv-controls {
+    gap: 0;
+  }
+  .tv-remote button {
+    padding: 6px;
+  }
+}
+@media (max-height: 530px) {
+  .tv-remote {
+    --bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .tv-controls {
+    padding: 3px;
+  }
+  .tv-remote button[data-tv='leave'] {
+    top: 6px;
+    padding: 6px 12px;
+    min-height: 36px;
+  }
+  .tv-guide {
+    bottom: calc(var(--bottom) + 68px);
+    max-height: calc(100dvh - var(--bottom) - 122px);
+  }
+}
+.tv-options {
+  position: absolute;
+  top: max(13px, env(safe-area-inset-top));
+  left: max(15px, env(safe-area-inset-left));
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  background: #141b1de8;
+  border: 1px solid #ffffff26;
+  border-radius: 30px;
+}
+.tv-options [aria-pressed='true'] {
+  background: #225c4c;
+  color: #a1efd0;
+  border-radius: 50%;
+}
+.tv-controls [data-tv='guide'] {
+  position: relative;
+  overflow: hidden;
+}
+.tv-live {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+  background: #a1efd0;
+}
+@media (max-height: 530px) {
+  .tv-options {
+    top: 6px;
+    left: 8px;
+  }
+  .tv-options button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 5px;
+  }
+}
+.tv-subtitles:not(:empty) {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: min(calc(50dvh + 28vw), calc(100dvh - var(--bottom) - 150px));
+  width: max-content;
+  max-width: 94vw;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font:
+    650 16px/1.35 'Manrope Variable',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  color: white;
+  background: #070b14e8;
+  pointer-events: none;
+}
+@media (max-height: 475px) {
+  .tv-subtitles:not(:empty) {
+    top: auto;
+    bottom: calc(var(--bottom) + 66px);
+  }
+}

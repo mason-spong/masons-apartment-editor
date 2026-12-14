@@ -1,0 +1,25 @@
+{
+  "name": "aster-row",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "node tests/threshold.mjs && node tests/geometry.mjs && node tests/maze.mjs && node tests/flooded.mjs && node tests/alterations.mjs && node tests/baths.mjs && node tests/eclipse.mjs && node tests/sightlines.mjs && node tests/caustics.mjs && node tests/witness.mjs && node tests/shark-motion.mjs && node tests/shark-trim.mjs && node tests/shark-eyeline.mjs && node tests/shark-tracking.mjs && node tests/shark-navigation.mjs && node tests/shark-surface.mjs && node tests/shark-character.mjs && node tests/shark-splash.mjs && node tests/reservoir-waves.mjs && node tests/lens.mjs && node tests/endless-water.mjs && node tests/endless-shark.mjs && node tests/endless-deck.mjs && node tests/reservoir-shore.mjs",
+    "build": "npm run build:site && npm run build:offline",
+    "build:site": "vite build --mode site",
+    "build:offline": "vite build --mode offline"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/caveat": "^5.3.1",
+    "lucide": "^0.548.0",
+    "n8ao": "^2.1.1",
+    "three": "^0.180.0",
+    "vite": "^7.2.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "version": "1.0.10"
+}

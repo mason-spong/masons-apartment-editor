@@ -1,0 +1,149 @@
+body.reversed .appliance-panel.digital {
+  scale: -1 1;
+}
+.appliance-panel {
+  position: fixed;
+  z-index: 300;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: min(322px, calc(100vw - 36px));
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #24322c;
+  background: rgb(251 252 249 / 98%);
+  border: 1px solid #fff;
+  border-radius: 22px;
+  box-shadow:
+    0 14px 54px #0c201945,
+    0 2px 10px #122a211f;
+  padding: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.appliance-panel .ap-heading,
+.appliance-panel .ap-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.appliance-panel .ap-heading {
+  justify-content: space-between;
+  margin: 0 0 12px 4px;
+}
+.appliance-panel .ap-heading strong {
+  font-size: 18px;
+}
+.appliance-panel .ap-heading button {
+  padding: 2px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 400;
+}
+.appliance-panel .ap-row {
+  margin-top: 8px;
+}
+.appliance-panel button {
+  background: #e9eeea;
+  min-height: 43px;
+  border-radius: 11px;
+  flex: 1;
+}
+.appliance-panel .ap-heading button {
+  flex: none;
+}
+.appliance-panel button:hover:not(:disabled) {
+  background: #dce6de;
+  color: #174c3d;
+}
+.appliance-panel button[aria-pressed='true'],
+.appliance-panel button.main {
+  background: #205945;
+  color: #fff;
+}
+.appliance-panel button[aria-pressed='true']:hover,
+.appliance-panel button.main:hover {
+  background: #154333;
+  color: #fff;
+}
+.appliance-panel .ap-display {
+  padding: 18px 17px 15px;
+  color: #e2fff2;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 90% 0, #264f40, #163329 68%);
+  margin-bottom: 14px;
+}
+.appliance-panel .ap-display label {
+  color: #b5d9ca;
+  font-weight: 650;
+  font-size: 12px;
+  display: block;
+  letter-spacing: 0.2px;
+}
+.appliance-panel input {
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  text-align: center;
+  border: 0;
+  appearance: textfield;
+  font-size: 32px;
+  font-weight: 650;
+  outline-offset: 3px;
+  outline-color: #b5d9ca;
+}
+.appliance-panel input::-webkit-inner-spin-button,
+.appliance-panel input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.appliance-panel .ap-display button {
+  background: #ffffff20;
+  color: #fff;
+  min-width: 42px;
+  min-height: 42px;
+  flex: none;
+  font-size: 19px;
+  border-radius: 100%;
+}
+.appliance-panel .ap-display button:hover:not(:disabled) {
+  background: #ffffff32;
+  color: #fff;
+}
+.appliance-panel .ap-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: #52635a;
+  margin: 10px 2px 13px;
+}
+.appliance-panel .ap-level {
+  font-size: 33px;
+  letter-spacing: -1px;
+  margin: 6px 0;
+}
+.appliance-panel .ap-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff2a;
+}
+.appliance-panel .ap-meter div {
+  height: 100%;
+  background: #9eebdb;
+  border-radius: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .appliance-panel {
+    animation: ap-in 0.19s ease-out;
+  }
+  @keyframes ap-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+}

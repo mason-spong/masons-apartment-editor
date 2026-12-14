@@ -1,0 +1,424 @@
+/* The editor can surround a small canvas on all four sides. Keep controls
+   inside the safe area and let only the panel being used scroll. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --edge-l: calc(var(--pad) + env(safe-area-inset-left, 0px));
+  --edge-r: calc(var(--pad) + env(safe-area-inset-right, 0px));
+  --edge-b: calc(var(--pad) + var(--safe-b));
+}
+html {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+#compass {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#right,
+#daypanel,
+#left,
+dialog {
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#right .heading,
+dialog .heading {
+  gap: 8px;
+}
+.heading button {
+  flex: none;
+}
+.entry span {
+  flex-shrink: 0;
+}
+dialog [data-load] {
+  white-space: normal;
+  text-align: left;
+}
+
+@media (pointer: coarse), (max-width: 800px), (max-height: 560px) {
+  input:not([type='range']),
+  select,
+  .fields input,
+  #daydate,
+  #fixtures {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .fields input {
+    padding-inline: 4px;
+  }
+  button,
+  .entry,
+  .section > div > button:not(.heading button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #right .row button {
+    padding-inline: 7px;
+  }
+  #right input[type='range'] {
+    height: 38px;
+    margin: 0 0 4px;
+  }
+  #time {
+    height: 42px;
+    border-block: 15px solid transparent;
+    background-clip: content-box;
+    margin: 0;
+    border-radius: 20px;
+  }
+  #time::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  #daypanel {
+    top: calc(var(--bar) + var(--pad) + 68px);
+    max-height: calc(100dvh - var(--bar) - var(--pad) - 68px - var(--edge-b));
+    width: min(334px, 100vw - var(--edge-l) - var(--edge-r));
+    padding-inline: 11px;
+  }
+  .views button {
+    padding-inline: 2px;
+  }
+  #daydate,
+  #fixtures {
+    width: min(166px, 60%);
+  }
+  #right .heading,
+  dialog .heading,
+  #daypanel .heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 6px 0;
+    background: white;
+  }
+  #right,
+  dialog,
+  #daypanel {
+    padding-top: 0;
+    scroll-padding-top: 62px;
+  }
+  dialog {
+    width: min(415px, 100vw - var(--edge-l) - var(--edge-r));
+    max-width: none;
+    max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px);
+    padding: 0 16px 16px;
+  }
+  body:has(#daypanel:not([hidden])) :is(#corner, #tools) {
+    visibility: hidden;
+  }
+  #query {
+    margin-bottom: 8px;
+  }
+  #name {
+    flex: 1;
+  }
+  #tip {
+    display: none;
+  }
+  #expand {
+    width: 46px;
+    height: 46px;
+  }
+  #help {
+    height: 46px;
+    width: 100%;
+  }
+}
+
+/* Flex positioning prevents the wider Resume label and the sound, undo,
+   redo, and layouts actions from colliding around tablet widths. */
+@media (max-width: 1000px), (max-height: 560px), (pointer: coarse) {
+  header {
+    padding: var(--safe-t) var(--edge-r) 0 var(--edge-l);
+  }
+  header .row {
+    gap: 0;
+  }
+  header em,
+  .brand span,
+  #layouts span {
+    display: none;
+  }
+  #layouts {
+    padding: 8px;
+  }
+  #modes {
+    position: static;
+    transform: none;
+    gap: 1px;
+    padding: 3px;
+  }
+  nav button {
+    padding-inline: 11px;
+  }
+  #tools {
+    bottom: var(--edge-b);
+  }
+  #left,
+  #scale,
+  #expand {
+    left: var(--edge-l);
+  }
+  #right,
+  #compass,
+  #corner,
+  #daypanel,
+  body.walk #daybar {
+    right: var(--edge-r);
+  }
+  #corner {
+    bottom: var(--edge-b);
+  }
+  #daybar {
+    right: calc(var(--edge-r) + 68px);
+  }
+}
+
+@media (max-width: 800px), (max-height: 560px) {
+  :root {
+    --bar: calc(60px + var(--safe-t));
+    --pad: 10px;
+    --dock-gap: calc(var(--edge-b) + 64px);
+  }
+  #tools {
+    padding: 4px;
+  }
+  #tools button {
+    padding: 5px 12px;
+  }
+  #tools button span {
+    display: none;
+  }
+  #tools em {
+    margin: 0 3px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  nav .lucide {
+    display: none;
+  }
+  #daybar,
+  #daypanel,
+  #left,
+  #right,
+  #expand,
+  #compass {
+    top: calc(var(--bar) + var(--pad));
+  }
+  #compass {
+    width: 48px;
+    height: 48px;
+  }
+  #daybar {
+    right: calc(var(--edge-r) + 55px);
+    padding: 2px;
+  }
+  #daypanel {
+    top: calc(var(--bar) + var(--pad) + 56px);
+    max-height: calc(100dvh - var(--bar) - var(--pad) - 56px - var(--edge-b));
+  }
+  #left {
+    width: min(240px, 80vw);
+    max-height: calc(100dvh - var(--bar) - var(--pad) - var(--edge-b));
+    z-index: 6;
+  }
+  #left .section {
+    padding: 7px;
+  }
+  #left .heading {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+    padding-bottom: 0;
+  }
+  #right {
+    width: min(304px, 56vw);
+    left: auto;
+    bottom: auto;
+    padding: 0 12px 12px;
+    max-height: calc(100dvh - var(--bar) - var(--pad) - var(--dock-gap));
+  }
+  #right > small:first-child {
+    display: none;
+  }
+  #corner {
+    gap: 7px;
+  }
+  #corner .panel {
+    padding: 2px;
+  }
+  #message,
+  body.walk #message {
+    bottom: var(--dock-gap);
+    font-size: 12px;
+    max-width: calc(100% - 140px);
+    width: max-content;
+  }
+  #scale {
+    bottom: var(--edge-b);
+  }
+  /* Opening a panel suspends the controls underneath it. The rest of the
+     scene stays visible and responds to a tap outside the panel. */
+  body:not(.closed) :is(#daybar, #right, #tools, #scale, #corner, #compass),
+  body:has(#daypanel:not([hidden])) #scale {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand strong,
+  #scale {
+    display: none;
+  }
+  #redo {
+    display: inline-flex;
+  }
+  #corner {
+    bottom: var(--dock-gap);
+  }
+  #right {
+    top: auto;
+    left: var(--edge-l);
+    width: auto;
+    bottom: var(--dock-gap);
+    max-height: min(40dvh, 100dvh - var(--bar) - var(--dock-gap) - 70px);
+  }
+  body:has(#right:not([hidden])) #message {
+    top: calc(var(--bar) + var(--pad));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 425px) {
+  .brand {
+    display: none;
+  }
+  header {
+    padding-inline: 6px;
+  }
+  nav button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  header button {
+    min-width: 37px;
+    padding-inline: 4px;
+  }
+  nav button {
+    padding-inline: 4px;
+  }
+  #light {
+    gap: 4px;
+  }
+  .views button {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 640px), (max-height: 560px) {
+  #corner,
+  .stack {
+    display: flex;
+  }
+  .stack button + button {
+    border: none;
+  }
+  #help {
+    height: 50px;
+    width: 50px;
+  }
+}
+
+/* Keep the entire apartment clear of the zoom controls on phones. */
+@media (min-height: 561px) and (max-width: 640px) {
+  #corner {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  #tools button {
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: 4px;
+    width: min(20vw, 76px);
+    font-size: 11px;
+  }
+  #tools button span {
+    display: inline;
+  }
+  #message,
+  body.walk #message {
+    bottom: calc(var(--dock-gap) + 58px);
+    max-width: 86%;
+  }
+}
+/* In landscape the zoom rail would extend into the clock. Dock it
+   horizontally and give the inspector its own column. */
+@media (max-height: 560px) {
+  #corner {
+    bottom: var(--edge-b);
+  }
+  #tools {
+    left: var(--edge-l);
+    transform: none;
+  }
+  #scale {
+    display: none;
+  }
+  #right {
+    width: min(298px, 50vw);
+    left: auto;
+    top: calc(var(--bar) + var(--pad));
+    bottom: auto;
+    max-height: calc(100dvh - var(--bar) - var(--pad) - var(--edge-b));
+  }
+  body:has(#right:not([hidden])) #message {
+    display: none;
+  }
+  #daypanel {
+    top: calc(var(--bar) + var(--pad));
+    max-height: calc(100dvh - var(--bar) - var(--pad) - var(--edge-b));
+  }
+  body:has(#daypanel:not([hidden])) :is(#daybar, #compass) {
+    visibility: hidden;
+  }
+}
+
+@media (max-height: 560px) and (max-width: 600px) {
+  #corner {
+    bottom: var(--dock-gap);
+  }
+  #right {
+    width: min(300px, 100vw - var(--edge-l) - var(--edge-r) - 58px);
+  }
+  body:has(#right:not([hidden])) #tools {
+    visibility: hidden;
+  }
+}
+.marker:has(b) {
+  font-size: 10px;
+  padding: 4px 6px;
+}
+
+@media (min-width:641px) and (max-width:1120px) {
+  .brand strong { width:126px; font-size:14px; line-height:1.12; white-space:normal; letter-spacing:-.3px; text-wrap:balance; }
+}

@@ -1,0 +1,184 @@
+body.engaged > :not(#stage, .activity, script),
+body.engaged #stage > :not(canvas) {
+  visibility: hidden;
+}
+body.engaged #stage {
+  inset: 0;
+  pointer-events: none;
+}
+.activity:focus {
+  outline: none;
+}
+body.beyond #walkHUD:not(.ready) #use {
+  display: none;
+}
+body.beyond #walkHUD:not(.ready) #aim {
+  opacity: 0.37;
+}
+.scrap.mirrored article {
+  transform: scaleX(-1) rotate(-2deg);
+}
+.scrap.mirrored button {
+  transform: scaleX(-1);
+}
+.scrap {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #100e0c78;
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+}
+.scrap article {
+  width: min(360px, 86vw);
+  padding: 28px 32px;
+  transform: rotate(-2deg);
+  font:
+    italic 20px/1.33 Georgia,
+    serif;
+  color: #37301c;
+  background: linear-gradient(#ecd176, #ffed9a 17%, #fff4ad);
+  box-shadow: 1px 12px 32px #170e0945;
+}
+.scrap h2 {
+  font-family: Caveat, cursive;
+  font-weight: 600;
+  font-size: 1.8em;
+  line-height: 1.12;
+}
+.scrap small {
+  display: block;
+  border-bottom: 1px solid #b79749;
+  padding-bottom: 14px;
+  color: #7c3d1c;
+  font: 700 13px monospace;
+  letter-spacing: 2px;
+}
+.scrap button {
+  font:
+    700 14px 'Manrope Variable',
+    sans-serif;
+  background: #342918;
+  color: #fff4ad;
+  padding: 11px 20px;
+}
+#right #device {
+  margin-top: 12px;
+  width: 100%;
+}
+body.holding > :not(#stage, #hold, script),
+body.holding #stage > :not(canvas) {
+  display: none;
+}
+body.holding #stage {
+  inset: 0;
+}
+#hold {
+  position: fixed;
+  inset: 0;
+  z-index: 301;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(env(safe-area-inset-top), 20px, 50dvh - 112px) max(env(safe-area-inset-right), 24px)
+    max(env(safe-area-inset-bottom), 24px) max(env(safe-area-inset-left) + 24px, 36px, 10vw);
+  color: white;
+  background: rgb(5 8 9 / 60%);
+  backdrop-filter: blur(3px);
+}
+#hold article {
+  max-width: 310px;
+}
+#hold h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 clamp(14px, 4vh, 36px);
+  font-size: 14px;
+  font-weight: 600;
+}
+#hold h2::before {
+  content: '';
+  width: 4px;
+  height: 12px;
+  border-inline: 3px solid;
+}
+#hold button,
+#hold summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 6px 0;
+  background: none;
+  color: #ffffffde;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+#hold #continue {
+  color: white;
+  font-size: clamp(29px, 3vw, 38px);
+  letter-spacing: -0.035em;
+  margin-bottom: 8px;
+}
+#hold :is(button, summary):is(:hover, :focus-visible) {
+  color: white;
+  background: none;
+  outline: none;
+}
+#hold :is(button, summary):focus-visible::before,
+#hold article:not(:has(:focus-visible)) :is(button, summary):hover::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  width: 13px;
+  height: 2px;
+  background: currentColor;
+}
+#hold summary::-webkit-details-marker {
+  display: none;
+}
+#hold summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  margin: -3px 0 0 11px;
+  transform: rotate(45deg);
+}
+#hold details[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 3px;
+}
+#hold dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  margin: 6px 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#hold dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+#hold details button {
+  margin-top: 10px;
+  font-size: 13px;
+}
+@media (max-height: 580px) {
+  #hold:has(details[open]) {
+    padding-top: max(env(safe-area-inset-top), 20px);
+  }
+}

@@ -1,0 +1,304 @@
+:is(#sound, #walkSound)[aria-pressed='true'] .lucide-volume-x,
+:is(#sound, #walkSound)[aria-pressed='false'] .lucide-volume-2,
+body.walking > :not(#stage, #walkHUD, script),
+body.walking #stage > :not(canvas) {
+  display: none;
+}
+body.walking #stage,
+#walkHUD {
+  position: absolute;
+  inset: 0;
+}
+#walkHUD {
+  --edge-x: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge-y: max(18px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  color: white;
+  font-weight: 650;
+  font-size: 13px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#walkHUD button,
+#walkHint {
+  position: absolute;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: white;
+}
+#walkHUD button,
+#walkHint,
+#prompt {
+  text-shadow:
+    0 1px 2px #101214bd,
+    0 0 3px #10121469;
+}
+#walkHUD button svg {
+  filter: drop-shadow(0 1px 1px #10121499);
+}
+#walkHUD button {
+  pointer-events: auto;
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: none;
+}
+#walkHUD button:active {
+  opacity: 0.65;
+}
+#walkMenu,
+#walkSound {
+  top: max(16px, env(safe-area-inset-top));
+}
+#walkMenu {
+  left: var(--edge-x);
+  padding: 8px 16px;
+}
+#walkSound {
+  right: var(--edge-x);
+}
+#walkHUD.locked #walkMenu svg,
+#walkHUD:not(.locked) #walkMenu kbd,
+#walkHUD.touch #walkSound kbd,
+#walkHUD.touch #prompt kbd,
+#walkHUD:not(.touch) :is(#stick, #use) {
+  display: none;
+}
+#walkHUD.locked :is(#walkMenu, #walkSound) {
+  pointer-events: none;
+}
+#walkHUD kbd {
+  display: inline-grid;
+  place-items: center;
+  font: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 21px;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fff;
+  color: #202622;
+  text-shadow: none;
+  box-shadow: 0 1px 2px #12151945;
+}
+#walkHint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#walkHint {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#walkHint[hidden] {
+  display: none;
+}
+#aim,
+#prompt,
+#walkHint {
+  left: 50%;
+  translate: -50% -50%;
+}
+/* Keep the target clear. The action sits in the lower visual field,
+   above captions and away from the thumb controls. */
+#aim {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: #fffefa;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #10191377,
+    0 1px 4px #09100ca8;
+  opacity: 0.72;
+}
+#aim:after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid #fffef8;
+  box-shadow:
+    0 0 0 1px #0f161143,
+    inset 0 0 0 1px #0f161143;
+  opacity: 0;
+  scale: 0.52;
+}
+#prompt {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  top: 72%;
+  opacity: 0;
+  width: max-content;
+  max-width: min(76vw, 400px);
+  font-size: clamp(13px, 1.6vh, 16px);
+  font-weight: 600;
+  text-align: center;
+  color: #fffef9;
+  padding: 10px 16px;
+}
+#walkHUD.ready #aim,
+#walkHUD.ready #aim:after,
+#walkHUD.ready #prompt {
+  opacity: 1;
+  scale: 1;
+}
+#walkHUD.touch #prompt {
+  top: min(64%, calc(100% - 185px - var(--edge-y)));
+  max-width: 78vw;
+}
+#walkHUD.touch:not(.ready) #use {
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-height: 520px) {
+  #walkHUD.touch #prompt {
+    top: 65%;
+    max-width: 48vw;
+  }
+}
+#walkHint {
+  bottom: var(--edge-y);
+  translate: -50% 0;
+  padding: 10px 18px;
+  text-align: center;
+  width: max-content;
+  max-width: 90%;
+}
+.touch #walkHint {
+  top: calc(max(16px, env(safe-area-inset-top)) + 56px);
+  bottom: auto;
+  width: max-content;
+  max-width: 90%;
+  white-space: normal;
+  font-size: 12px;
+}
+#stick,
+#walkHUD #use {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  width: clamp(98px, 15vmax, 126px);
+  aspect-ratio: 1;
+  left: calc(var(--edge-x) + 6px);
+  bottom: calc(var(--edge-y) + 6px);
+  background: transparent;
+  border: 1px solid #fffa;
+  box-shadow: 0 3px 15px #0a211627;
+  display: grid;
+  place-items: center;
+}
+#stick.running {
+  box-shadow:
+    0 0 0 3px #fff9,
+    0 0 16px #fff4;
+}
+#stick div {
+  border-radius: 50%;
+  width: 41%;
+  aspect-ratio: 1;
+  background: #ffffffe8;
+  box-shadow: 0 2px 9px #0003;
+}
+#walkHUD #use {
+  left: auto;
+  right: calc(var(--edge-x) + 12px);
+  width: 64px;
+  bottom: calc(var(--edge-y) + 26px);
+  opacity: 0.65;
+}
+#walkHUD.ready #use {
+  background: transparent;
+  opacity: 1;
+}
+#use svg {
+  width: 25px;
+  height: 25px;
+}
+@media (max-height: 470px) {
+  .touch #walkHint {
+    top: max(15px, env(safe-area-inset-top));
+    max-width: 50%;
+  }
+  #walkHint {
+    white-space: normal;
+    width: max-content;
+    max-width: 92%;
+    font-size: 11px;
+  }
+  #prompt {
+    max-width: 46vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #walkHUD:not([hidden]) {
+    animation: panel-in 0.22s ease-out;
+  }
+  #prompt,
+  #aim,
+  #aim:after {
+    transition:
+      opacity 0.12s,
+      scale 0.17s ease-out;
+  }
+  #stick:not(.held) div {
+    transition: translate 0.17s ease-out;
+  }
+  #walkHint {
+    animation: walk-guide 5.5s both;
+  }
+  @keyframes walk-guide {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    7%,
+    87% {
+      opacity: 1;
+    }
+  }
+}
+#walkHUD .vertical-motion {
+  display: none;
+}
+#walkHUD.touch .vertical-motion {
+  display: grid;
+  place-content: center;
+  bottom: calc(var(--edge-y) + 105px);
+  right: calc(var(--edge-x) + 9px);
+  width: 48px;
+  height: 48px;
+  font-size: 23px;
+  opacity: 0.78;
+}
+#walkHUD.touch [data-up='false'] {
+  right: calc(var(--edge-x) + 66px);
+}
+#resumeJourney {
+  top: calc(var(--edge-y) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 12px;
+}
+body.beyond #resumeJourney,
+body.reversed #resumeJourney {
+  display: none;
+}
+#walkHUD.touch #resumeJourney {
+  top: max(16px, env(safe-area-inset-top));
+  max-width: calc(100% - 184px);
+  font-size: 12px;
+}
+@media (max-height: 470px) {
+  #walkHUD.touch:has(#resumeJourney) #walkHint {
+    display: none;
+  }
+}

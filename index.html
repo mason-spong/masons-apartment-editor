@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Mason's Apartment Editor</title>
+    <meta name="theme-color" content="#f6f6f0" />
+    <style>
+      #status[hidden], #status button[hidden]{display:none}
+      body>#status{position:fixed;inset:0;max-width:none;transform:none;z-index:9999;pointer-events:auto;display:grid;place-items:center;text-align:left;font:14px system-ui,sans-serif;color:#224e40;background:radial-gradient(ellipse at 50% 44%,#fcfcf7cc,#f1f2ebcc),linear-gradient(#30534315 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,#30534315 1px,transparent 1px) center/24px 24px,#f6f6f0}
+      #status .sheet{width:min(70vw,54vh,350px)}
+      #status .sheet-title{display:flex;align-items:baseline;justify-content:space-between}
+      #status strong{font-size:clamp(16px,min(5.7vw,4.3vh),28px);letter-spacing:-.05em;font-weight:590}
+      #status small{font:11px ui-monospace,monospace;letter-spacing:.13em}
+      #status svg{display:block;width:100%;height:auto;margin:.65em auto 1em;stroke-linecap:butt}
+      #status .measure{height:2px;background:#d9e1da;overflow:hidden}
+      #status i{display:block;height:100%;width:40%;background:#2b6553;animation:measure 1.65s ease-in-out infinite}
+      #loadNote{margin-top:14px;font-size:13px;color:#4d665b}
+      #status button{background:#214f40;color:white;border:none;border-radius:9px;font:inherit;min-height:44px;padding:10px 18px;margin-top:14px;cursor:pointer}
+      #status.failed .measure,#status.failed svg{display:none}
+      @keyframes measure{from{transform:translateX(-105%)}to{transform:translateX(255%)}}
+      @media(prefers-reduced-motion:no-preference){
+        #status .draft{animation:draft 1.45s ease-out}
+        @keyframes draft{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+      }
+      @media(prefers-reduced-motion:reduce){#status i{animation:none;width:100%}}
+    </style>
+  </head>
+  <body>
+    <div id="status" role="status" aria-live="polite">
+      <div class="sheet">
+        <div class="sheet-title"><strong>Mason's Apartment Editor</strong></div>
+        <svg viewBox="0 0 340 246" fill="none" stroke="currentColor" aria-hidden="true">
+          <g stroke-width=".6" opacity=".52">
+            <path d="M21 32H319M21 26v12m116-12v12m72-12v12m110-12v12M21 218h298M21 213v10m298-10v10M8 45v160M3 45h10M3 205h10M332 45v160M327 45h10M327 205h10"/>
+            <path d="m18 35 6-6m110 6 6-6m66 6 6-6m104 6 6-6M5 48l6-6m-6 166 6-6m318 6 6-6m-6-154 6-6"/>
+          </g>
+          <g stroke-width="1" opacity=".6">
+            <path d="M22 66h86v-20M23 70h54M117 46v41h19M143 46v32h22v-32M174 46h34v24h-34zM216 46v21h49V46M316 48h-24v40h24M217 204v-55h48v55M218 160h46M274 128v75M286 150h32m-32 29h32M23 130h25v62H23M49 188h36v15M80 136h26v44H80zM110 125h38v48h-38z"/>
+            <path d="M21 112h22a22 22 0 0 0-22-22M160 105V84a21 21 0 0 1 21 21M209 103h22a22 22 0 0 0-22-22M209 135h22a22 22 0 0 1-22 22M287 151v21a21 21 0 0 1-21-21"/>
+          </g>
+          <path class="draft" pathLength="1" stroke-width="3.6" d="M21 90V45h298v160H21v-93M137 45v60h23m21 0h28M209 45v36m0 22v32m0 22v48M209 121h110M287 121v30m0 21v33M21 102h0"/>
+          <path stroke-width="5.4" stroke="#f6f6f0" d="M54 45h40m142 0h44M48 205h58m120 0h34"/>
+          <path d="M54 43h40v4H54zm182 0h44v4h-44zM48 203h58v4H48zm178 0h34v4h-34z"/>
+          <g fill="currentColor"><circle cx="115" cy="107" r="3"/><circle class="pulse" cx="115" cy="107" r="7" opacity=".13"/></g>
+        </svg>
+        <div class="measure"><i></i></div>
+        <div id="loadNote">Opening the apartment…</div>
+        <button hidden type="button" onclick="location.reload()">Try again</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const panel=document.getElementById('status')
+        function fail(){
+          if(panel.hidden)return
+          panel.classList.add('failed')
+          panel.querySelector('#loadNote').textContent='The apartment couldn’t open. Check your connection and WebGL support.'
+          panel.querySelector('button').hidden=false
+        }
+        addEventListener('error',e=>{if(e.target?.type==='module'||e.target?.rel==='stylesheet')fail()},true)
+        const timer=setTimeout(fail,35000)
+        window.apartmentReady=()=>{
+          clearTimeout(timer)
+          panel.hidden=true
+          delete window.apartmentReady
+        }
+      })()
+    </script>
+    <main id="stage">
+      <div id="labels"></div>
+      <div id="tip"></div>
+    </main>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 38 38"
+          width="36"
+          height="36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M3 12 19 3 35 12V28L19 36 3 28Z M19 36V20L35 12M3 12L19 20M11 16V8M27 16V24L19 28M3 28L11 24V16"
+          /></svg
+        ><strong>Mason's Apartment Editor</strong>
+      </div>
+      <nav id="modes">
+        <button data-mode="orbit" class="active"><i data-lucide="box"></i>3D View</button
+        ><button data-mode="plan"><i data-lucide="scan"></i>Plan</button
+        ><button data-mode="walk"><i data-lucide="footprints"></i><span>Walk</span></button>
+      </nav>
+      <div class="row">
+        <button id="sound" aria-label="Sound" aria-pressed="true" title="Mute sound (N)">
+          <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
+        </button>
+        <button id="undo" title="Undo (⌘Z)"><i data-lucide="undo-2"></i></button
+        ><button id="redo" title="Redo (⇧⌘Z)"><i data-lucide="redo-2"></i></button><em></em
+        ><button id="layouts" aria-label="Layouts" class="main">
+          <i data-lucide="folder-open"></i><span>Layouts</span>
+        </button>
+      </div>
+    </header>
+    <aside class="panel" id="left">
+      <div class="section">
+        <div class="heading">
+          Layers<button title="Collapse panel" id="collapse">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+        <div id="layers"></div>
+      </div>
+      <div class="section">
+        <div class="heading">
+          Rooms<button id="catalog" title="Search objects"><i data-lucide="search"></i></button>
+        </div>
+        <div id="rooms"></div>
+      </div>
+    </aside>
+    <button id="expand" class="panel" title="Layers & rooms"><i data-lucide="layers"></i></button>
+    <div id="daybar" class="row panel">
+      <button id="grounds" aria-pressed="false" title="Show surroundings" aria-label="Show surroundings">
+        <i data-lucide="trees"></i>
+      </button>
+      <button
+        id="light"
+        aria-label="Lighting and time of day"
+        aria-controls="daypanel"
+        aria-expanded="false"
+        title="Lighting and time of day"
+      >
+        <i data-lucide="sun"></i><i data-lucide="moon"></i><span id="clock"></span
+        ><i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    <section id="daypanel" class="panel" hidden aria-label="Time of day">
+      <div class="heading">
+        Lighting<button id="closeDay" aria-label="Close lighting"><i data-lucide="x"></i></button>
+      </div>
+      <div class="dayline">
+        <label for="daydate">West Coast · <span id="tz"></span></label
+        ><input id="daydate" type="date" min="2000-01-01" max="2099-12-31" />
+      </div>
+      <div class="dayline daytime">
+        <output id="daytime"></output><button id="now">Now</button
+        ><button id="play" class="main" title="Play day" aria-label="Play day">
+          <i data-lucide="play"></i><i data-lucide="pause"></i>
+        </button>
+      </div>
+      <input type="range" min="0" max="1439" step="1" id="time" aria-label="Pacific time" />
+      <div class="solar-ticks">
+        <button id="rise">Sunrise<small></small></button
+        ><button id="noon">Solar noon<small></small></button
+        ><button id="set">Sunset<small></small></button>
+      </div>
+      <p id="direction"></p>
+      <div class="dayline interior">
+        <label for="fixtures">Lighting</label>
+        <select id="fixtures">
+          <option hidden disabled value="custom">Custom</option>
+          <option value="auto">Auto at dusk</option>
+          <option value="video">Preset</option>
+          <option value="on">All on</option>
+          <option value="off">All off</option>
+        </select>
+      </div>
+      <div class="dayline views studies" aria-label="Living room lighting studies">
+        <button id="daylight" title="Living room · June 21 at 4:40 PM">
+          <i data-lucide="sun"></i>Soft daylight
+        </button>
+        <button id="lamplight" title="Living room · June 21 at 9:30 PM">
+          <i data-lucide="moon"></i>Lamplight
+        </button>
+      </div>
+      <div class="dayline views">
+        <button id="sofa"><i data-lucide="sofa"></i>Sofa</button
+        ><button id="street"><i data-lucide="building-2"></i>Street</button
+        ><button id="court"><i data-lucide="tree-deciduous"></i>Courtyard</button>
+      </div>
+      <button id="shades"></button>
+      <details id="lightList">
+        <summary>Individual lights</summary>
+        <div></div>
+      </details>
+    </section>
+    <div id="compass" title="Model north · Click to reset view">
+      <svg viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="28" fill="#fff" fill-opacity=".72" stroke="#16413722" />
+        <g id="needle" stroke="#285045">
+          <path d="M30 9 37 38 30 34 23 38Z" fill="#285045" />
+          <path d="M30 9 30 34 23 38Z" fill="#91ac9e" stroke="none" />
+          <path d="M30 44v6M7 30h4M49 30h4" />
+        </g>
+      </svg>
+    </div>
+    <div id="tools" class="panel row">
+      <button data-tool="select" class="active" title="Select (V)">
+        <i data-lucide="mouse-pointer-2"></i><span>Select</span></button
+      ><button data-tool="move" title="Move furniture (M)">
+        <i data-lucide="move"></i><span>Move</span></button
+      ><button data-tool="measure" title="Measure (R)">
+        <i data-lucide="ruler"></i><span>Measure</span></button
+      ><em></em><button id="add" title="Add a model"><i data-lucide="plus"></i><span>Add</span></button>
+    </div>
+    <div id="corner">
+      <div class="panel stack">
+        <button id="walls" title="Cycle wall height"><i data-lucide="panels-top-left"></i></button
+        ><button id="fit" title="Fit view (F)"><i data-lucide="maximize"></i></button>
+      </div>
+      <div class="panel stack">
+        <button id="zoomIn" title="Zoom in"><i data-lucide="plus"></i></button
+        ><button id="zoomOut" title="Zoom out"><i data-lucide="minus"></i></button>
+      </div>
+      <button class="panel" id="help" title="Quick guide">
+        <i data-lucide="circle-help"></i>
+      </button>
+    </div>
+    <div id="scale">
+      <div></div>
+      <span></span>
+    </div>
+    <div id="walkHUD" hidden>
+      <button id="walkMenu" aria-label="Return to menus">
+        <i data-lucide="menu"></i><kbd>Esc</kbd> Menu
+      </button>
+      <button id="walkSound" aria-label="Sound" aria-pressed="true" title="Mute sound (N)">
+        <kbd>N</kbd> <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
+      </button>
+      <div id="aim"></div>
+      <div id="prompt"><kbd>E</kbd><span></span></div>
+      <div id="stick" aria-label="Drag to walk"><div></div></div>
+      <button id="use" aria-label="Use centered object"><i data-lucide="hand"></i></button>
+      <div id="walkHint"></div>
+    </div>
+    <div id="right" class="panel" hidden></div>
+    <div id="message"></div>
+    <dialog><div id="modal"></div></dialog>
+    <input type="file" hidden id="file" accept=".stl,.glb,.json" />
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

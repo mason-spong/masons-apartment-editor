@@ -1,0 +1,262 @@
+dialog.ticket[open] {
+  --ink: #fff1cf;
+  --thread: #da573d;
+  --gutter: clamp(30px, 7.2vw, 154px);
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(12, 6, 4, 0.88) 0%, rgba(12, 6, 4, 0.54) 31%, transparent 65%),
+    linear-gradient(0deg, #0b0504ad, transparent 24%, transparent 72%, #13080463),
+    var(--still) 60% center/cover no-repeat #120c08;
+  color: var(--ink);
+  border: none;
+  padding: clamp(22px, 6vh, 88px) var(--gutter);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  justify-items: start;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  border-radius: 0;
+  margin: 0;
+  animation: none;
+}
+dialog.ticket::backdrop {
+  background: #130907;
+}
+.ticket .letterhead,
+.ticket footer,
+.ticket .place,
+.ticket .numbers span {
+  font:
+    600 11px/1.4 'Manrope Variable',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+.ticket .letterhead,
+.ticket footer,
+.ticket .choices,
+.ticket .deskHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ticket .letterhead svg {
+  color: #ff8c6b;
+}
+.ticket .place {
+  font-size: clamp(13px, 1.2vw, 20px);
+  letter-spacing: 0.39em;
+}
+.ticket .checkIn {
+  padding: 3.2vh 0;
+}
+.ticket h1,
+.ticket h2 {
+  font:
+    400 italic clamp(68px, 7.84vw, 170px)/1.03 Georgia,
+    serif;
+  margin: 0.09em 0 0 -0.048em;
+  letter-spacing: -0.066em;
+  text-shadow: 0 2px 18px #0006;
+}
+.ticket .seam {
+  width: 90%;
+  display: flex;
+  gap: 0;
+  align-items: center;
+  margin: clamp(24px, 5vh, 48px) 0;
+}
+.ticket .seam:before,
+.ticket .seam:after {
+  content: '';
+  height: 1px;
+  background: var(--thread);
+  flex: 1;
+}
+.ticket .seam:before {
+  flex: 6;
+}
+.ticket .seam i {
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border: 1px solid #f68f69;
+}
+.ticket footer {
+  width: 100%;
+  justify-content: space-between;
+  color: #f6e4c6c4;
+  line-height: 1.5;
+}
+.ticket .instructions {
+  font:
+    510 13px/1.55 'Manrope Variable',
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.ticket button,
+.ticket button:hover:not(:disabled) {
+  color: inherit;
+  font-size: 15px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 2px;
+}
+.ticket button:hover:not(:disabled) {
+  background: #fff1cf19;
+}
+.ticket button:focus-visible {
+  outline: 1px solid #fff1cf;
+  outline-offset: 5px;
+}
+.ticket #startLine {
+  min-width: 155px;
+  padding: 0 26px;
+  background: var(--ink);
+  color: #25120d;
+}
+.ticket #startLine:hover:not(:disabled) {
+  background: #fff9eb;
+}
+.ticket #directory span {
+  font:
+    20px Georgia,
+    serif;
+  margin-left: 3px;
+}
+.ticket:has(.departments:not([hidden])) {
+  background:
+    linear-gradient(90deg, #150d0afc 0%, #140b08d9 51%, #120a0660),
+    var(--still) 60% center/cover #120c08;
+}
+.ticket .departments {
+  width: min(550px, 100%);
+  align-self: center;
+}
+.ticket .deskHead {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.ticket h2 {
+  font-size: 56px;
+}
+.ticket .numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 32px;
+}
+.ticket .numbers button {
+  padding: 0 6px;
+  gap: 13px;
+  min-height: clamp(38px, 6.1vh, 55px);
+  justify-content: flex-start;
+  border-top: 1px solid #ffe8bf38;
+  border-radius: 0;
+  font-weight: 520;
+}
+.ticket .numbers span {
+  color: #ee9772;
+  font-family: monospace;
+  font-size: 12px;
+}
+.ticket #backLine {
+  min-height: 36px;
+  align-self: end;
+}
+@media (max-width: 680px) {
+  dialog.ticket[open] {
+    --gutter: clamp(20px, 6vw, 36px);
+    background:
+      linear-gradient(0deg, #120702ef 0%, #120702a3 38%, #1207022b 67%, #12070285),
+      var(--still) 65% center/cover #120c08;
+  }
+  .ticket h1 {
+    font-size: clamp(54px, 14vw, 94px);
+  }
+  .ticket .checkIn {
+    align-self: end;
+    padding-bottom: 5.5vh;
+  }
+  .ticket .letterhead {
+    font-size: 10px;
+    gap: 11px;
+  }
+  .ticket footer span {
+    display: none;
+  }
+  .ticket .numbers {
+    column-gap: 8px;
+  }
+  .ticket .numbers button {
+    min-height: 43px;
+    gap: 6px;
+    font-size: 13px;
+    padding: 2px;
+    white-space: normal;
+    text-align: left;
+  }
+  .ticket .numbers span {
+    font-size: 10px;
+  }
+  .ticket .choices {
+    gap: 5px;
+  }
+  .ticket #startLine {
+    min-width: 130px;
+    padding: 0 17px;
+  }
+  .ticket #directory {
+    padding: 0 10px;
+  }
+  dialog.ticket:has(.departments:not([hidden])) {
+    background:
+      linear-gradient(#150a06df, #150a06ed),
+      var(--still) 65% center/cover #120c08;
+  }
+}
+@media (max-height: 480px) {
+  dialog.ticket[open] {
+    gap: 10px;
+    padding-block: 14px;
+  }
+  .ticket .checkIn {
+    padding: 6px 0;
+  }
+  .ticket .seam {
+    margin: 12px 0;
+  }
+  .ticket h1 {
+    font-size: 58px;
+  }
+  .ticket .letterhead svg {
+    width: 25px;
+    height: 25px;
+  }
+  .ticket .numbers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 9px;
+  }
+  .ticket .numbers button {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 0 4px;
+    gap: 7px;
+  }
+  .ticket .departments {
+    width: min(705px, 100%);
+  }
+  .ticket .deskHead {
+    margin-bottom: 12px;
+  }
+  .ticket h2 {
+    font-size: 34px;
+  }
+}
